@@ -4,8 +4,10 @@ The live image ships Calamares with the Artix extensions required to install a
 runit system. Start **Install VIYALO Linux** from the live desktop menu or the
 desktop icon. The launcher finds the boot medium's `LiveOS/rootfs.img` under
 `/run`, `/mnt` or `/media`, links it to `/tmp/viyalo-install-rootfs.img`, and
-starts Calamares. The live session runs as `viyalo` / `viyalo`, so the launcher
-uses pkexec once; a root recovery shell can start Calamares directly.
+starts Calamares. The live session runs as `viyalo` / `viyalo` and the launcher
+uses pkexec; a live-only polkit rule in `live-overlay/etc/polkit-1/rules.d/`
+allows that without asking for a (nonexistent) root password. A root recovery
+shell can start Calamares directly.
 
 Calamares copies the live root image to the selected root partition, then
 configures the locale, keyboard, user, network, initramfs, services, GRUB

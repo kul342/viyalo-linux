@@ -192,6 +192,12 @@ def main() -> int:
         for root in ("/run", "/mnt", "/media"):
             require(root in launcher, f"installer launcher must search {root} for the live media")
         require("LiveOS/rootfs.img" in launcher, "installer launcher must locate the live root image")
+        polkit_rule = (LIVE_OVERLAY / "etc/polkit-1/rules.d/49-viyalo-live.rules").read_text(encoding="utf-8")
+        require("org.freedesktop.policykit.exec" in polkit_rule
+                and "/usr/bin/calamares" in polkit_rule
+                and 'subject.user == "viyalo"' in polkit_rule
+                and "polkit.Result.YES" in polkit_rule,
+                "live polkit rule must allow the live user to start Calamares without a root password")
         require(not (OVERLAY / "usr/bin/viyalo-installer").exists(),
                 "the live-only installer launcher must not be installed to disk")
         menu_entry = LIVE_OVERLAY / "usr/share/applications/calamares-config-switcher.desktop"

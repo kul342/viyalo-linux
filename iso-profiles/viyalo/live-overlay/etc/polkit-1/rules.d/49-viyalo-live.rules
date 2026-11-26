@@ -1,0 +1,10 @@
+/* Live media only: let the published live user start Calamares via pkexec.
+ * The live root account has no password, so an auth_admin prompt cannot be
+ * answered. This rule is in live-overlay and is not installed to disk. */
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/bin/calamares" &&
+        subject.user == "viyalo") {
+        return polkit.Result.YES;
+    }
+});

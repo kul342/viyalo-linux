@@ -1,7 +1,7 @@
 #!/bin/sh
 # Locate the live media's root image and start the VIYALO Calamares session.
-# The normal live session runs as viyalo; pkexec prompts for the published
-# live password once. Running as root (e.g. a recovery shell) skips polkit.
+# The normal live session runs as viyalo; a live-only polkit rule lets pkexec
+# start Calamares without a root password prompt. Running as root skips polkit.
 set -eu
 
 find_rootfs() {

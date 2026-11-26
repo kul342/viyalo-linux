@@ -44,7 +44,7 @@ The ext4 choice is an installation target, not a requirement for the live ISO fi
 
 The ISO was assembled with Artix `artools-iso` and `buildiso`, not Archiso. The profile is `iso-profiles/viyalo/profile.yaml`. Runit service integrations are kept under `packages-init.runit`, with `artix-live-runit` for the live environment. Build tools and downloaded packages used for this build are kept in the ignored `work/` directory; no host packages were installed.
 
-GDM was excluded because its Artix package depends on systemd. The profile uses SDDM with Artix `sddm-runit`. The live account is `viyalo` / `viyalo`, for the live session only; the launcher elevates with pkexec. The image was built from current Artix repositories; package versions and repository state have not yet been captured as a reproducible lockfile. `scripts/preflight-build.sh` checks profile inputs without changing the host.
+GDM was excluded because its Artix package depends on systemd. The profile uses SDDM with Artix `sddm-runit`. The live account is `viyalo` / `viyalo`, for the live session only; the launcher elevates with pkexec and a live-only polkit rule so no root password prompt appears. The image was built from current Artix repositories; package versions and repository state have not yet been captured as a reproducible lockfile. `scripts/preflight-build.sh` checks profile inputs without changing the host.
 
 ## Installer
 
