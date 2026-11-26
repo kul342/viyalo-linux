@@ -1,0 +1,34 @@
+LXQtPanel #BackgroundWidget {
+    background-color: #101820;
+    border: 1px solid #29434A;
+}
+
+#MainMenu, #TaskBar QToolButton, #DesktopSwitch QToolButton, #QuickLaunch QToolButton, #WorldClock {
+    color: #F1F4EF;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 4px 8px;
+}
+
+#MainMenu:hover, #TaskBar QToolButton:hover, #DesktopSwitch QToolButton:hover, #QuickLaunch QToolButton:hover {
+    background-color: #223B43;
+    border-color: #36575C;
+}
+
+#TaskBar QToolButton:on {
+    color: #B5F0DD;
+    background-color: #172A31;
+    border-bottom: 2px solid #71D6C2;
+}
+
+QMenu {
+    color: #F1F4EF;
+    background-color: #172A31;
+    border: 1px solid #36575C;
+}
+
+QMenu::item:selected {
+    color: #101820;
+    background-color: #71D6C2;
+}

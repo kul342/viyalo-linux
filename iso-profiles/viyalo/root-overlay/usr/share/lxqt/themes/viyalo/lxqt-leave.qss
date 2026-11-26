@@ -1,0 +1,17 @@
+QDialog {
+    color: #F1F4EF;
+    background-color: #101820;
+}
+
+QPushButton, QToolButton {
+    color: #F1F4EF;
+    background-color: #172A31;
+    border: 1px solid #36575C;
+    border-radius: 5px;
+    padding: 6px 12px;
+}
+
+QPushButton:hover, QToolButton:hover {
+    color: #101820;
+    background-color: #71D6C2;
+}

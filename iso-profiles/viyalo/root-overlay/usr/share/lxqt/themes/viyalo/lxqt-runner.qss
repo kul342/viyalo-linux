@@ -1,0 +1,19 @@
+#panel {
+    color: #F1F4EF;
+    background-color: #101820;
+    border: 1px solid #36575C;
+    border-radius: 8px;
+}
+
+#commandEd, #commandList {
+    color: #F1F4EF;
+    background-color: #172A31;
+    border: 1px solid #29434A;
+    selection-background-color: #71D6C2;
+    selection-color: #101820;
+}
+
+#commandList::item:selected {
+    color: #101820;
+    background-color: #71D6C2;
+}

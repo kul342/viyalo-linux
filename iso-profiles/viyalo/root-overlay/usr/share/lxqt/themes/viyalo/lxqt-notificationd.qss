@@ -1,0 +1,8 @@
+Notification {
+    color: #F1F4EF;
+    background-color: #172A31;
+    border: 1px solid #36575C;
+    border-radius: 8px;
+}
+
+#appLabel { color: #71D6C2; }

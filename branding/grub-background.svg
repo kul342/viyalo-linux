@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 768" role="img" aria-labelledby="title">
+  <title id="title">VIYALO Linux boot background</title>
+  <defs>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#101820"/>
+      <stop offset="1" stop-color="#172a31"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#2c6a69" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#101820" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="current" x2="1">
+      <stop stop-color="#71d6c2" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#71d6c2"/>
+      <stop offset="1" stop-color="#b5f0dd" stop-opacity=".15"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#base)" d="M0 0h1024v768H0z"/>
+  <ellipse cx="790" cy="320" rx="440" ry="400" fill="url(#glow)"/>
+  <path fill="#14252c" d="m0 570 190-120 145 72 185-170 155 132 120-78 229 132v230H0z"/>
+  <path fill="#1d343b" d="m0 650 205-125 140 78 185-108 155 90 150-110 189 92v201H0z"/>
+  <path d="M0 670c180-40 290-75 425-24s245 38 365-20 150-40 234-5" fill="none" stroke="url(#current)" stroke-width="3"/>
+  <g transform="translate(738 490) scale(.72)">
+    <path d="M52 48h34l39 94 39-94h34l-58 130h-30L52 48Z" fill="#71d6c2"/>
+    <path d="m125 142 39-94h34l-45 101-28-7Z" fill="#d6f2e9"/>
+  </g>
+  <text x="705" y="650" fill="#f1f4ef" font-family="sans-serif" font-size="34" font-weight="650" letter-spacing="4">VIYALO</text>
+  <text x="707" y="681" fill="#a9b9b6" font-family="sans-serif" font-size="11" letter-spacing="2">LIGHTWEIGHT. INDEPENDENT. SIMPLE.</text>
+</svg>

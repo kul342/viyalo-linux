@@ -1,0 +1,10 @@
+# Generated images and build workspaces
+*.iso
+*.iso.sig
+*.sha256
+iso-output/
+work/
+artools-workspace/
+
+# Local tool and repository overrides
+.config/

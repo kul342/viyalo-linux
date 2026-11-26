@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" role="img" aria-labelledby="title desc">
+  <title id="title">VIYALO — Quiet Current</title>
+  <desc id="desc">Abstract dark landscape of layered angular forms and a thin mint current.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101820"/><stop offset="1" stop-color="#172A31"/></linearGradient>
+    <linearGradient id="ridge" x2="1" y2="1"><stop stop-color="#223B43"/><stop offset="1" stop-color="#14252C"/></linearGradient>
+    <linearGradient id="mint" x2="1"><stop stop-color="#71D6C2" stop-opacity="0"/><stop offset=".48" stop-color="#71D6C2"/><stop offset="1" stop-color="#B5F0DD" stop-opacity=".2"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#2C6A69" stop-opacity=".42"/><stop offset="1" stop-color="#101820" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h3840v2160H0z"/>
+  <ellipse cx="2630" cy="690" rx="1150" ry="900" fill="url(#glow)"/>
+  <path fill="#14252C" d="M0 1490 720 1060l490 300 710-650 650 570 450-330 820 500v710H0z"/>
+  <path fill="url(#ridge)" d="m0 1780 800-530 450 270 720-460 570 360 520-330 780 420v650H0z"/>
+  <path fill="#101D23" d="m0 1940 700-250 690 120 630-220 620 190 540-220 660 180v420H0z"/>
+  <path d="M0 1900c620-120 960-210 1410-70s780 100 1210-35 770-85 1220 30" fill="none" stroke="url(#mint)" stroke-width="5" opacity=".8"/>
+  <path d="M2220 800 2680 610l410 210-520-95-350 75Z" fill="#71D6C2" opacity=".13"/>
+  <text x="180" y="1980" fill="#F1F4EF" font-family="sans-serif" font-size="58" font-weight="600" letter-spacing="12" opacity=".82">VIYALO</text>
+  <text x="184" y="2040" fill="#A9B9B6" font-family="sans-serif" font-size="24" letter-spacing="6" opacity=".72">LIGHTWEIGHT. INDEPENDENT. SIMPLE.</text>
+</svg>

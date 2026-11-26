@@ -1,0 +1,52 @@
+---
+# VIYALO live profile. Build tooling and package names follow the selected base repositories.
+# SDDM uses Artix's runit service integration.
+# `root-overlay/` installs the VIYALO theme, palette, logo and wallpaper.
+live-session:
+  user: viyalo
+  password: viyalo
+  autologin: true
+  use-xlibre: false
+  services:
+    - NetworkManager
+    - sddm
+  user-services: []
+rootfs:
+  packages:
+    - networkmanager
+    - sddm
+    - xorg-server
+    - openbox
+    - lxqt-session
+    - lxqt-panel
+    - lxqt-config
+    - lxqt-runner
+    - lxqt-globalkeys
+    - lxqt-notificationd
+    - lxqt-powermanagement
+    - lxqt-policykit
+    - lxqt-qtplugin
+    - lxqt-themes
+    - pcmanfm-qt
+    - qterminal
+    - fish
+    - breeze-icons
+    - gvfs
+    - xdg-utils
+    - xdg-user-dirs
+    - grub
+    - dosfstools
+    - efibootmgr
+    - sudo
+    - calamares
+    - calamares-extensions
+    - rsync
+  packages-init:
+    runit: []
+livefs:
+  packages:
+    - squashfs-tools
+    - artix-grub-live
+  packages-init:
+    runit:
+      - artix-live-runit

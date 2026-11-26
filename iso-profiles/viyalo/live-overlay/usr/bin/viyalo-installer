@@ -1,0 +1,29 @@
+#!/bin/sh
+# Locate the live media's root image and start the VIYALO Calamares session.
+# The normal live session runs as viyalo; pkexec prompts for the published
+# live password once. Running as root (e.g. a recovery shell) skips polkit.
+set -eu
+
+find_rootfs() {
+    for root in /run /mnt /media; do
+        [ -d "$root" ] || continue
+        image=$(find "$root" -type f -path '*/LiveOS/rootfs.img' -print -quit 2>/dev/null || true)
+        if [ -n "$image" ]; then
+            printf '%s\n' "$image"
+            return 0
+        fi
+    done
+    return 1
+}
+
+if ! source_image=$(find_rootfs); then
+    kdialog --error 'Не удалось найти системный образ VIYALO на загрузочном носителе.'
+    exit 1
+fi
+
+ln -sfn "$source_image" /tmp/viyalo-install-rootfs.img
+
+if [ "$(id -u)" -eq 0 ]; then
+    exec /usr/bin/calamares
+fi
+exec pkexec /usr/bin/calamares

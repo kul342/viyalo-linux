@@ -1,0 +1,6 @@
+# Artix runit integration packages. In the profile these belong under packages-init.runit.
+dbus-runit
+elogind-runit
+networkmanager-runit
+sddm-runit
+# GDM is excluded because it requires systemd.

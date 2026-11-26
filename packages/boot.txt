@@ -1,0 +1,9 @@
+# Artix buildiso boot image inputs. Profile placement is split between
+# common.yaml packages-boot, rootfs.packages, and livefs.packages.
+iso-initcpio
+intel-ucode
+amd-ucode
+memtest86+
+grub
+artix-grub-theme
+artix-grub-live

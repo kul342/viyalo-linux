@@ -1,0 +1,23 @@
+---
+# Minimal shared Artix profile data for all VIYALO profiles.
+packages-base:
+  - base
+  - linux
+  - linux-firmware
+  - fish
+  - dbus
+packages-init:
+  runit:
+    - dbus-runit
+    - elogind-runit
+    - networkmanager-runit
+    - sddm-runit
+packages-apps: []
+packages-xorg: []
+packages-xlibre: []
+packages-misc: []
+packages-boot:
+  - iso-initcpio
+  - intel-ucode
+  - amd-ucode
+  - memtest86+

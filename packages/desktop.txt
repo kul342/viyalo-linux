@@ -1,0 +1,17 @@
+# Explicit LXQt components avoid assuming that `lxqt` is a single package.
+# profile.yaml is the ISO-facing manifest; confirm each component in Artix repos.
+xorg-server
+openbox
+lxqt-session
+lxqt-panel
+lxqt-config
+lxqt-runner
+lxqt-globalkeys
+lxqt-notificationd
+lxqt-powermanagement
+lxqt-policykit
+lxqt-qtplugin
+lxqt-themes
+pcmanfm-qt
+qterminal
+sddm

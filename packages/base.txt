@@ -1,0 +1,7 @@
+# Initial Artix rootfs package proposal. profile.yaml is the ISO-facing manifest.
+# Verify names and dependency closure against the exact Artix repository snapshot.
+base
+linux
+linux-firmware
+fish
+dbus

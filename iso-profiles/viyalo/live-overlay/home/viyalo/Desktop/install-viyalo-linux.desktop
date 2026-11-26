@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install VIYALO Linux
+Name[ru]=Установить VIYALO Linux
+GenericName=System Installer
+GenericName[ru]=Установка системы
+Comment=Install VIYALO Linux on this computer
+Comment[ru]=Установить VIYALO Linux на компьютер
+Keywords=viyalo;install;installer;calamares;
+TryExec=/usr/bin/viyalo-installer
+Exec=/usr/bin/viyalo-installer
+Icon=viyalo
+Terminal=false
+StartupNotify=true
+Categories=System;

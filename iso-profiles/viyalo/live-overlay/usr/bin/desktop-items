@@ -1,0 +1,27 @@
+#!/bin/sh
+# Prepare the live desktop: keep a single, clearly named installer icon and
+# remove the upstream demo documents that otherwise clutter the desktop.
+set -u
+
+xdg-user-dirs-update --force 2>/dev/null || true
+
+desktop=$(xdg-user-dir DESKTOP 2>/dev/null || true)
+if [ -z "$desktop" ] || [ ! -d "$desktop" ]; then
+    desktop="${XDG_DESKTOP_DIR:-${HOME}/Desktop}"
+fi
+mkdir -p "$desktop"
+
+launcher=/usr/share/applications/calamares-config-switcher.desktop
+target="$desktop/install-viyalo-linux.desktop"
+if [ -f "$launcher" ]; then
+    install -m 0755 "$launcher" "$target"
+fi
+
+# Old name from earlier previews; avoid two installer icons.
+rm -f "$desktop/calamares-config-switcher.desktop" \
+      "$desktop/Установить VIYALO Linux.desktop"
+
+rm -f "$desktop/README.txt" \
+      "$desktop/Configuration.pdf" \
+      "$desktop/Troubleshooting.pdf" \
+      "$desktop/Runit.pdf"

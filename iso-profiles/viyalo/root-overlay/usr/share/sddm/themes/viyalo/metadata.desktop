@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=VIYALO
+Name[ru]=VIYALO
+Description=VIYALO login greeter with the Quiet Current wallpaper
+Type=sddm-theme
+Author=VIYALO Linux
+Copyright=QML greeter based on Elarun by Reza Fatahilah Shah, (c) 2013; VIYALO artwork by the project
+License=GPL-2.0-or-later
+Version=2026.11
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=viyalo
+Theme-API=2.0
+Website=

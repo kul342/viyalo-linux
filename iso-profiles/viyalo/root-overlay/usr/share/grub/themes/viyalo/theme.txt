@@ -1,0 +1,21 @@
+desktop-image: "background.png"
+title-text: ""
+message-color: "#f1f4ef"
+message-bg-color: "#101820"
+message-font: "Unifont Regular 16"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+    left = 7%
+    top = 22%
+    width = 60%
+    height = 56%
+    item_font = "Unifont Regular 16"
+    item_color = "#f1f4ef"
+    selected_item_font = "Unifont Regular 16"
+    selected_item_color = "#71d6c2"
+    item_height = 34
+    item_padding = 2
+    item_spacing = 2
+    scrollbar = false
+}
