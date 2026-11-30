@@ -1,6 +1,7 @@
 # VIYALO visual identity
 
 - `logo.svg` — original wordmark and angular V mark.
+- `icon.svg` — square V mark for application icons, the panel menu button and the installer. The wordmark is unreadable at icon size.
 - `wallpaper.svg` — original 3840×2160 abstract landscape, “Quiet Current”.
 - `palette.md` — role-based color specification.
 - The LXQt theme and palette are installed by the Artix profile overlay.

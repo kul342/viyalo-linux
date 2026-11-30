@@ -15,6 +15,9 @@ launcher=/usr/share/applications/calamares-config-switcher.desktop
 target="$desktop/install-viyalo-linux.desktop"
 if [ -f "$launcher" ]; then
     install -m 0755 "$launcher" "$target"
+    # Mark the launcher as trusted so the desktop shows no warning emblem and
+    # starts it without asking. The touch makes the file manager re-read it.
+    gio set -t string "$target" metadata::trust true 2>/dev/null && touch "$target"
 fi
 
 # Old name from earlier previews; avoid two installer icons.

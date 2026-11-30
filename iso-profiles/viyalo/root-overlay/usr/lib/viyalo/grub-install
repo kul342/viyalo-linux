@@ -1,0 +1,9 @@
+#!/bin/sh
+# grub-install wrapper used by Calamares. The hybrid layout installs the EFI
+# loader even when the installer was booted in BIOS mode. There are no EFI
+# variables then, so efibootmgr would fail; skip the NVRAM entry. UEFI firmware
+# still finds the fallback loader in EFI/BOOT.
+if [ -d /sys/firmware/efi ]; then
+    exec /usr/bin/grub-install "$@"
+fi
+exec /usr/bin/grub-install --no-nvram "$@"

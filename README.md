@@ -2,7 +2,7 @@
 
 **Lightweight. Independent. Simple.**
 
-VIYALO Linux is a lightweight x86_64 desktop distribution based on Artix Linux with runit, LXQt and a restrained dark visual style. The live ISO includes a Calamares graphical installer for installing the system to a computer. This is an engineering preview, not a release; an end-to-end disk installation still needs validation on real target layouts before general use.
+VIYALO Linux is a lightweight x86_64 desktop distribution based on Artix Linux with runit, LXQt and a restrained dark visual style. The live ISO includes a Calamares graphical installer for installing the system to a computer. This is an engineering preview, not a release: installation has been tested in QEMU only, and some paths are still untested (see [Current status](#current-status)).
 
 ## Design goals
 
@@ -44,24 +44,38 @@ The ext4 choice is an installation target, not a requirement for the live ISO fi
 
 The ISO was assembled with Artix `artools-iso` and `buildiso`, not Archiso. The profile is `iso-profiles/viyalo/profile.yaml`. Runit service integrations are kept under `packages-init.runit`, with `artix-live-runit` for the live environment. Build tools and downloaded packages used for this build are kept in the ignored `work/` directory; no host packages were installed.
 
-GDM was excluded because its Artix package depends on systemd. The profile uses SDDM with Artix `sddm-runit`. The live account is `viyalo` / `viyalo`, for the live session only; the launcher elevates with pkexec and a live-only polkit rule so no root password prompt appears. The image was built from current Artix repositories; package versions and repository state have not yet been captured as a reproducible lockfile. `scripts/preflight-build.sh` checks profile inputs without changing the host.
+GDM was excluded because its Artix package depends on systemd. The profile uses SDDM with Artix `sddm-runit`. The live account is `viyalo` / `viyalo`, for the live session only; the installer launcher elevates with `sudo`, and a live-only sudoers rule lets that account start Calamares without a password. The image was built from current Artix repositories; package versions and repository state have not yet been captured as a reproducible lockfile. `scripts/preflight-build.sh` checks profile inputs without changing the host.
 
 ## Installer
 
-Calamares runs from the VIYALO-branded launcher on the live desktop. The configuration under `iso-profiles/viyalo/root-overlay/etc/calamares-offline/` is explicit rather than inherited from upstream examples: the installer unpacks `LiveOS/rootfs.img`, enables NetworkManager and SDDM through runit, installs SDDM with LXQt, gives installed users fish, and does not carry over the live autologin or live credentials. The live-only launcher and menu entry live in `live-overlay/` and are not copied to disk.
+Start **Install VIYALO Linux** on the live desktop. The installer offers automatic (erase disk) and manual partitioning, optional swap, and optional full-disk encryption (LUKS1). It creates a GPT layout that boots in both UEFI and BIOS mode, enables NetworkManager and SDDM through runit, and creates a user with the fish shell. Passwords must be at least 6 characters. LVM is disabled and Secure Boot is not supported. Details are in [installer/README.md](installer/README.md).
 
-Explicit module configuration covers hybrid GRUB for UEFI and BIOS, GPT EFI/bios-boot partitioning, `dosfstools` and `efibootmgr`, offline locale/GeoIP settings, runit-safe initramfs and machine-ID handling, and a reboot command that does not require systemd. VIYALO icons are installed into the hicolor theme, and installed systems get the VIYALO GRUB and SDDM themes. `scripts/validate-profile.py` checks these invariants along with the rest of the profile.
+## Current preview
 
-## Planned ISO workflow
-
-1. Capture package versions and repository state so the image can be reproduced.
-2. Test installation across UEFI and BIOS, automatic and manual partitioning, and confirm the first installed boot.
-
-The current preview ISO is `iso-output/viyalo/viyalo-linux-runit-20261126-x86_64.iso`; its SHA-256 is recorded beside the image as `.sha256`. It supersedes the 20261124 and 20261125 previews and carries the completed installer configuration, branded login/GRUB themes, missing icon fixes and the installer package closure. UEFI boot, runit startup, SDDM autologin and the LXQt desktop were checked in QEMU on the earlier image; the 20261126 image was rebuilt from the same chroots with the updated installer and overlay files and has not yet had a full disk-installation test. Rootless builds must map subordinate user and group IDs so SquashFS retains the live user's home ownership. The build did not format disks or alter the host bootloader.
+`iso-output/viyalo/viyalo-linux-runit-20261130-x86_64.iso`, with its SHA-256 in the `.sha256` file beside it. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
 
 ## Current status
 
-The VIYALO runit LXQt image has been assembled and its branded live desktop checked in QEMU on an earlier preview. The graphical installer configuration is complete: it locates the live root image, uses VIYALO branding and icons, enables NetworkManager and SDDM through runit, installs SDDM with LXQt and the VIYALO greeter theme, gives installed users fish, supports UEFI and BIOS targets, and does not carry over the live autologin or live credentials. A complete disk installation still needs validation across UEFI/BIOS and automatic/manual partitioning before release.
+Tested on 27 November 2026 in QEMU/KVM without a network device, using builds of the 20261127 image (installation was not repeated for 20261130):
+
+| Installer booted as | Disk setup | Result |
+| --- | --- | --- |
+| UEFI | erase, swap without hibernation, encryption | installed; booted in UEFI and BIOS mode; LXQt login worked; root and swap were encrypted |
+| BIOS | erase, no swap, no encryption | installed; booted in BIOS mode with LXQt login; reached the greeter in UEFI mode with blank NVRAM |
+
+Fixes for the default login session and the BIOS-mode bootloader were made during this testing. The first installation predates both; the session fix was applied by hand inside that VM and confirmed. The 20261127 image differs from the second tested build only in the boot menu name (`bootloaderEntryName`). The 20261130 image adds the icon, panel and dark palette fixes, which were checked in a live session.
+
+Not tested yet: manual partitioning, swap file, hibernation, networking on the installed system, USB boot and real hardware.
+
+Known issues:
+
+- Sound output has not been tested. The volume control uses ALSA; no PulseAudio-compatible server is started in the session.
+- The login screen shown after logging out of the live session uses the default SDDM theme.
+
+## Planned work
+
+1. Test the remaining installation paths, networking and real hardware.
+2. Capture package versions and repository state so the image can be reproduced.
 
 ## References
 

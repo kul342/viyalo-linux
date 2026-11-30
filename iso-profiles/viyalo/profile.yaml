@@ -15,6 +15,9 @@ rootfs:
   packages:
     - networkmanager
     - sddm
+    # SDDM 0.21 ships a Qt5 greeter; the base image only provides Qt6.
+    - qt5-base
+    - qt5-declarative
     - xorg-server
     - openbox
     - lxqt-session
@@ -40,6 +43,8 @@ rootfs:
     - sudo
     - calamares
     - calamares-extensions
+    # Resume from an encrypted swap partition (initcpiocfg adds this hook).
+    - mkinitcpio-openswap
     - rsync
   packages-init:
     runit: []

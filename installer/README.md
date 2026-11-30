@@ -2,38 +2,71 @@
 
 The live image ships Calamares with the Artix extensions required to install a
 runit system. Start **Install VIYALO Linux** from the live desktop menu or the
-desktop icon. The launcher finds the boot medium's `LiveOS/rootfs.img` under
-`/run`, `/mnt` or `/media`, links it to `/tmp/viyalo-install-rootfs.img`, and
-starts Calamares. The live session runs as `viyalo` / `viyalo` and the launcher
-uses pkexec; a live-only polkit rule in `live-overlay/etc/polkit-1/rules.d/`
-allows that without asking for a (nonexistent) root password. A root recovery
-shell can start Calamares directly.
+desktop icon.
 
-Calamares copies the live root image to the selected root partition, then
-configures the locale, keyboard, user, network, initramfs, services, GRUB
-bootloader and first boot. Automatic erase and manual partitioning are both
-available. The explicit partition and bootloader configs create a GPT layout
-with an EFI System Partition and a BIOS boot partition, so the same image can
-install in UEFI and BIOS mode. `dosfstools` and `efibootmgr` are part of the
-root filesystem for that reason.
+## Launch
 
-Configuration and launch files:
+The launcher finds the boot medium's `LiveOS/rootfs.img` under `/run`, `/mnt`
+or `/media`, links it to `/tmp/viyalo-install-rootfs.img`, and starts Calamares
+with `sudo`. The live-only rule in
+`live-overlay/etc/sudoers.d/49-viyalo-live` allows the `viyalo` user to run
+`/usr/bin/calamares` without a password. Neither the rule nor the launcher is
+installed to disk.
 
-- `iso-profiles/viyalo/root-overlay/etc/calamares-offline/` — settings, branding and module overrides used in the live session and on the target.
+## What the user can choose
+
+- Erase disk or manual partitioning. The root filesystem defaults to ext4.
+- No swap (default), swap with or without hibernation, or a swap file.
+- Full-disk encryption (LUKS1). GRUB asks for the passphrase at boot, using the
+  US keyboard layout.
+- Account name, computer name, user password and a separate root password.
+  Passwords need at least 6 characters. The login name `viyalo` is refused.
+
+LVM is disabled because `lvm2` is not in the image. Secure Boot is not
+supported.
+
+## Install sequence
+
+`settings.conf` defines the order. The parts that matter for booting:
+
+1. `partition`, `mount`, `unpackfs` copy the live root image to the target.
+2. `fstab` writes `fstab` and `crypttab`.
+3. `luksbootkeyfile` adds a key file so the passphrase is asked only once, and
+   `luksopenswaphookcfg` configures encrypted swap.
+4. `initcpiocfg`, `initcpio` build the initramfs with the matching hooks. The
+   `openswap` hook comes from `mkinitcpio-openswap`.
+5. `users`, `displaymanager`, `services-artix` create the account and enable
+   NetworkManager and SDDM.
+6. `grubcfg` adds `cryptdevice`, `resume` and cryptodisk settings to
+   `/etc/default/grub`; `bootloader` installs GRUB.
+
+## UEFI and BIOS
+
+Automatic partitioning creates a GPT table with an EFI System Partition and a
+BIOS boot partition, and GRUB is installed for both firmware types.
+`/usr/lib/viyalo/grub-install` wraps `grub-install`: when the installer was
+booted in BIOS mode there are no EFI variables, so it adds `--no-nvram`. UEFI
+firmware then uses the fallback loader in `EFI/BOOT`.
+
+## Installed system
+
+SDDM uses the VIYALO greeter and offers X11 sessions. Calamares pulls Plasma
+libraries into the image, including a Wayland session that SDDM would
+preselect, so `/etc/sddm.conf` points the Wayland session directory at a path
+that does not exist. Live autologin and live credentials are not copied. The
+user belongs to `wheel` for `sudo` and to no autologin or passwordless group.
+
+## Files
+
+- `iso-profiles/viyalo/root-overlay/etc/calamares-offline/` — settings, branding and module overrides, used in the live session and on the target.
+- `iso-profiles/viyalo/root-overlay/usr/lib/viyalo/grub-install` — bootloader wrapper.
 - `iso-profiles/viyalo/live-overlay/usr/bin/viyalo-installer` — live-only launcher.
 - `iso-profiles/viyalo/live-overlay/usr/share/applications/calamares-config-switcher.desktop` — live-only menu entry.
 
-The VIYALO configuration is explicit rather than inherited from upstream
-defaults: SDDM is the only display manager, starts LXQt with the VIYALO greeter
-theme, the installed user gets `fish` as the shell, and live autologin is not
-copied to the installed system. The live-only login name `viyalo` is refused in
-the installer. Runit services are enabled through the Artix `services-artix`
-module; no systemd module is used. The finished page reboots with
-`/usr/bin/reboot`, machine IDs and initramfs hooks are runit-safe, GeoIP is
-disabled, and only the VIYALO icon is used for the installer entry.
-`scripts/validate-profile.py` checks these settings along with the rest of the
-profile.
+`scripts/validate-profile.py` checks the configuration. Test status is in the
+top-level [README](../README.md#current-status).
 
-A full installation from the 20261126 preview still needs to be validated on
-UEFI and BIOS targets, including automatic and manual partitioning and the
-first installed boot.
+## Troubleshooting
+
+The installer log is `/root/.cache/calamares/session.log` in the live session.
+Read it with `su -` (live root password: `viyalo`).

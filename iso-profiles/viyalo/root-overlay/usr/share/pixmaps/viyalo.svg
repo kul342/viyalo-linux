@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="35 23 180 180" role="img" aria-labelledby="title">
   <title id="title">VIYALO</title>
-  <desc id="desc">VIYALO wordmark with a folded V mark in glacier teal and warm ivory.</desc>
-  <rect width="720" height="220" rx="24" fill="#101820"/>
+  <rect x="35" y="23" width="180" height="180" rx="36" fill="#101820"/>
   <path d="M52 48h34l39 94 39-94h34l-58 130h-30L52 48Z" fill="#71D6C2"/>
   <path d="m125 142 39-94h34l-45 101-28-7Z" fill="#D6F2E9"/>
-  <text x="236" y="143" fill="#F1F4EF" font-family="sans-serif" font-size="82" font-weight="650" letter-spacing="9">VIYALO</text>
 </svg>

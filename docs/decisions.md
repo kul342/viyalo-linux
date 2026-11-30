@@ -18,7 +18,19 @@ The live image uses the `viyalo` account with the published live-only password `
 
 ## Installer and themes
 
-The live launcher is live-only and starts Calamares through pkexec from the `viyalo` account. Installed systems keep no live credentials or autologin, get the VIYALO GRUB theme and SDDM greeter, and use fish and runit services. Installer module configs are explicit so UEFI/BIOS installation does not depend on upstream example defaults or systemd commands.
+The live launcher is live-only and starts Calamares with `sudo` from the `viyalo` account. A sudoers rule in the live overlay allows only `/usr/bin/calamares` without a password; it replaced the earlier pkexec and polkit rule. Installed systems keep no live credentials or autologin, get the VIYALO GRUB theme and SDDM greeter, and use fish and runit services. Installer module configs are explicit so UEFI/BIOS installation does not depend on upstream example defaults or systemd commands.
+
+## Disk layout and encryption
+
+Automatic partitioning uses a hybrid GPT layout so one installation boots in UEFI and BIOS mode. Encryption uses LUKS1 because GRUB unlocks the root partition itself. LVM stays disabled until `lvm2` is part of the image.
+
+## Account policy
+
+Installed passwords need at least 6 characters, and the installer user joins no autologin or passwordless login group.
+
+## Sessions
+
+Only X11 sessions are offered. The Plasma Wayland session that arrives with Calamares dependencies is hidden through SDDM configuration, which survives package upgrades, instead of deleting the packaged file.
 
 ## ISO strategy
 

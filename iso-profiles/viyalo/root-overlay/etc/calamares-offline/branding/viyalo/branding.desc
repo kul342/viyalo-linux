@@ -3,7 +3,7 @@ componentName: viyalo
 welcomeStyleCalamares: false
 welcomeExpandingLogo: true
 
-windowExpanding: normal
+windowExpanding: noexpand
 windowPlacement: center
 windowSize: 900px,600px
 
@@ -17,7 +17,8 @@ strings:
   shortVersion: 2026.11
   versionedName: VIYALO Linux 2026.11
   shortVersionedName: VIYALO 2026.11
-  bootloaderEntryName: VIYALO Linux
+  # grub-mkconfig appends "Linux" to this name in the boot menu.
+  bootloaderEntryName: VIYALO
   productUrl: ""
   supportUrl: ""
   knownIssuesUrl: ""
@@ -28,10 +29,10 @@ images:
   productLogo: viyalo-logo.svg
 
 style:
-  SidebarBackground: "#292F34"
-  SidebarText: "#FFFFFF"
-  SidebarTextCurrent: "#292F34"
-  SidebarBackgroundCurrent: "#16a3f5"
+  SidebarBackground: "#101820"
+  SidebarText: "#F1F4EF"
+  SidebarTextCurrent: "#101820"
+  SidebarBackgroundCurrent: "#71D6C2"
 
 # Calamares 3.4 requires these keys. An empty slideshow disables it.
 slideshow: []

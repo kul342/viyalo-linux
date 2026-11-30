@@ -9,7 +9,7 @@ For a rootless build, map the current host UID/GID to namespace root and map
 subordinate IDs for the remaining UIDs. Mapping only namespace root to the host user
 leaves `/home/viyalo` owned by `nobody` inside SquashFS, which prevents the live
 session from starting. This host has `100000:65536` subordinate UID and GID
-ranges; the working mapping for the 20261126 image was:
+ranges; the working mapping was:
 
 ```sh
 unshare -Urm --map-users=1:100000:1000 --map-groups=1:100000:1000 ...
@@ -41,20 +41,35 @@ contents.
 Builds need the local tool roots on `PATH`: `work/tools/usr/local/bin` for
 `buildiso` and `work/host-tools/usr/bin` for `mksquashfs` and `xorriso`. The
 local `xorriso` wrapper in `work/tools/usr/local/bin` points at the bundled
-`libisoburn` libraries. When a module config or package is added, sync the
-overlay into `work/chroots/buildiso/viyalo/artix/{rootfs,livefs}` from inside
-the user namespace, install new packages into the staged rootfs with
-`pacman --root`, then rerun `-sc` and `-zc`. Regenerate the SquashFS `.md5`
-files in `work/chroots/buildiso/viyalo/iso/LiveOS/` if `md5sum` was unavailable
-during the SquashFS step.
+`libisoburn` libraries.
 
-For an overlay-only change there is no need to rebuild the chroots. Copy the
-changed files from `iso-profiles/viyalo/root-overlay/` into
-`work/chroots/buildiso/viyalo/artix/rootfs/` from inside the user namespace,
-then rerun `buildiso -p viyalo -sc` and `buildiso -p viyalo -zc` with
-`ISO_VERSION` set to the new image date. Recreate the `.sha256` file after the
-ISO is assembled. Do not copy the `etc/calamares` symlink as a directory; copy
-the files under `etc/calamares-offline/` instead. Remove the hidden
-`viyalo-debug` autostart and the partial `livefs/etc/calamares-offline` overlay
-if an older staged tree still contains them; the live session must use the
-single Calamares configuration from the root filesystem.
+## Updating an existing build tree
+
+For overlay or package changes there is no need to rebuild the chroots. Inside
+the user namespace shown above:
+
+1. Install new packages into the staged `rootfs` with `pacman --root`, using
+   `work/home/.config/artools/pacman.conf.d/iso-x86_64.conf`, with `/dev`,
+   `/proc` and `/sys` bind-mounted. Remove the generated
+   `rootfs/boot/initramfs*.img` afterwards.
+2. Copy changed files from `root-overlay/` into
+   `work/chroots/buildiso/viyalo/artix/rootfs/`, and from `live-overlay/` into
+   `.../artix/livefs/`. Delete files that were removed from the overlay.
+   Keep `sudoers.d` files owned by namespace root with mode `0440`.
+3. Do not copy the `etc/calamares` symlink as a directory; copy the files under
+   `etc/calamares-offline/`.
+4. Run the SquashFS and ISO stages:
+
+```sh
+W=$PWD/work; T=$W/tools/usr/local
+export HOME=$W/home PATH=$T/bin:$PATH:$W/host-tools/usr/bin USER=root
+export LIBDIR=$T/share/artools/lib DATADIR=$T/share/artools
+export ISO_VERSION=YYYYMMDD
+buildiso -p viyalo -sc   # can exit nonzero after printing the next step
+buildiso -p viyalo -zc
+```
+
+5. Recreate the `.sha256` file and check the images with `md5sum -c *.md5` in
+   `work/chroots/buildiso/viyalo/iso/LiveOS/`.
+
+Set `BUILD_ID` in `root-overlay/usr/lib/os-release` to the image date.

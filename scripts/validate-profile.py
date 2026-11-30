@@ -98,6 +98,8 @@ def main() -> int:
         installed_sddm = (OVERLAY / "etc/sddm.conf").read_text(encoding="utf-8")
         require("[Theme]" in installed_sddm and "Current=viyalo" in installed_sddm,
                 "installed sddm.conf must select the VIYALO greeter theme")
+        require("SessionDir=/usr/share/viyalo/wayland-sessions" in installed_sddm,
+                "installed sddm.conf must hide the Plasma Wayland session pulled in by Calamares")
         require("User=" not in installed_sddm, "installed sddm.conf must not enable autologin")
         require((OVERLAY / "usr/share/sddm/themes/viyalo/Main.qml").is_file()
                 and (OVERLAY / "usr/share/sddm/themes/viyalo/theme.conf").is_file()
@@ -155,12 +157,22 @@ def main() -> int:
         require("oem-setup: false" in settings_text, "Calamares must run as an installer, not a setup tool")
         required_modules = {
             "welcome", "locale", "keyboard", "partition", "users", "summary", "mount",
-            "unpackfs", "initcpio", "services-artix", "bootloader", "postcfg", "umount",
+            "unpackfs", "fstab", "luksbootkeyfile", "luksopenswaphookcfg", "initcpiocfg",
+            "initcpio", "services-artix", "grubcfg", "bootloader", "postcfg", "umount",
         }
         require(
             required_modules <= set(modules),
             "Calamares sequence is missing modules: " + ", ".join(sorted(required_modules - set(modules))),
         )
+        for before, after in (("fstab", "luksbootkeyfile"), ("luksbootkeyfile", "initcpiocfg"),
+                              ("luksopenswaphookcfg", "initcpiocfg"), ("initcpiocfg", "initcpio"),
+                              ("grubcfg", "bootloader")):
+            require(modules.index(before) < modules.index(after),
+                    f"Calamares must run {before} before {after}")
+        grubcfg = load_mapping(installer / "modules/grubcfg.conf")
+        require(grubcfg.get("overwrite") is False, "grubcfg must keep the VIYALO GRUB defaults")
+        require("mkinitcpio-openswap" in profile["rootfs"]["packages"],
+                "rootfs must include mkinitcpio-openswap for encrypted swap")
         require("services-systemd" not in modules, "Calamares must configure runit services, not systemd services")
         unpack = load_mapping(installer / "modules/unpackfs.conf").get("unpack", [])
         require(
@@ -178,6 +190,12 @@ def main() -> int:
         require("desktopFile: lxqt.desktop" in displaymanager, "SDDM must default to the LXQt session")
         users = load_mapping(installer / "modules/users.conf")
         require(users.get("user", {}).get("shell") == "/bin/fish", "installed users must default to fish")
+        group_names = {group.get("name") if isinstance(group, dict) else group
+                       for group in users.get("defaultGroups", [])}
+        require(not group_names & {"autologin", "nopasswdlogin"},
+                "installed users must not join passwordless or autologin groups")
+        require(users.get("passwordRequirements", {}).get("minLength", 0) >= 6,
+                "installed passwords must be at least 6 characters")
         require(users.get("doAutologin") is False, "installed system must not reuse the live autologin")
         require(
             "viyalo" in users.get("user", {}).get("forbidden_names", []),
@@ -188,16 +206,13 @@ def main() -> int:
         require(launcher_path.is_file() and launcher_path.stat().st_mode & 0o111,
                 "live overlay must ship an executable installer launcher")
         launcher = launcher_path.read_text(encoding="utf-8")
-        require("pkexec /usr/bin/calamares" in launcher, "installer launcher must start Calamares through polkit")
+        require("sudo /usr/bin/calamares" in launcher, "installer launcher must start Calamares through sudo")
         for root in ("/run", "/mnt", "/media"):
             require(root in launcher, f"installer launcher must search {root} for the live media")
         require("LiveOS/rootfs.img" in launcher, "installer launcher must locate the live root image")
-        polkit_rule = (LIVE_OVERLAY / "etc/polkit-1/rules.d/49-viyalo-live.rules").read_text(encoding="utf-8")
-        require("org.freedesktop.policykit.exec" in polkit_rule
-                and "/usr/bin/calamares" in polkit_rule
-                and 'subject.user == "viyalo"' in polkit_rule
-                and "polkit.Result.YES" in polkit_rule,
-                "live polkit rule must allow the live user to start Calamares without a root password")
+        sudoers = (LIVE_OVERLAY / "etc/sudoers.d/49-viyalo-live").read_text(encoding="utf-8")
+        require("viyalo ALL=(root) NOPASSWD: /usr/bin/calamares" in sudoers,
+                "live sudoers rule must allow the live user to start Calamares without a root password")
         require(not (OVERLAY / "usr/bin/viyalo-installer").exists(),
                 "the live-only installer launcher must not be installed to disk")
         menu_entry = LIVE_OVERLAY / "usr/share/applications/calamares-config-switcher.desktop"
@@ -226,7 +241,14 @@ def main() -> int:
         require(bootloader.get("efiBootLoader") == "grub" and bootloader.get("installHybridGRUB") is True,
                 "bootloader must install hybrid GRUB for both UEFI and BIOS")
         require(bootloader.get("efiBootloaderId") == "viyalo", "the EFI bootloader ID must be VIYALO")
+        wrapper = OVERLAY / "usr/lib/viyalo/grub-install"
+        require(bootloader.get("grubInstall") == "/usr/lib/viyalo/grub-install"
+                and wrapper.is_file() and wrapper.stat().st_mode & 0o111
+                and "--no-nvram" in wrapper.read_text(encoding="utf-8"),
+                "hybrid GRUB installs from BIOS mode need the executable --no-nvram wrapper")
         partition = load_mapping(installer / "modules/partition.conf")
+        require(partition.get("lvm", {}).get("enable") is False or "lvm2" in packages,
+                "LVM must stay disabled unless lvm2 is in the image")
         require(partition.get("createHybridBootloaderLayout") is True,
                 "automatic partitioning must create a BIOS boot partition for hybrid GRUB")
         locale = load_mapping(installer / "modules/locale.conf")
@@ -244,6 +266,19 @@ def main() -> int:
         desktop_settings = (OVERLAY / "usr/share/pcmanfm-qt/lxqt/settings.conf").read_text(encoding="utf-8")
         require("Wallpaper=/usr/share/backgrounds/viyalo/quiet-current.svg" in desktop_settings, "live desktop must default to the VIYALO wallpaper")
         require((OVERLAY / "etc/calamares-offline/branding/viyalo/branding.desc").is_file(), "VIYALO Calamares branding is required")
+        icon = (OVERLAY / "usr/share/icons/hicolor/scalable/apps/viyalo.svg").read_text(encoding="utf-8")
+        require('width="180" height="180"' in icon, "the VIYALO theme icon must be square")
+        lxqt_conf = (OVERLAY / "etc/xdg/lxqt/lxqt.conf").read_text(encoding="utf-8")
+        require("icon_theme=breeze-dark" in lxqt_conf and "[Palette]" in lxqt_conf,
+                "LXQt must use light icons with the dark palette")
+        require("IconThemeName=breeze-dark\n" in desktop_settings, "the desktop must use the dark icon theme")
+        panel = (OVERLAY / "etc/xdg/lxqt/panel.conf").read_text(encoding="utf-8")
+        require("icon=/usr/share/icons/hicolor/scalable/apps/viyalo.svg" in panel,
+                "the panel menu button must show the VIYALO icon")
+        require("apps\\size=2" in panel, "quick launch must not be empty")
+        require("audioEngine=Alsa" in panel, "the volume plugin must use ALSA")
+        require("metadata::trust true" in live_items.read_text(encoding="utf-8"),
+                "the live installer launcher must be marked as trusted")
         require(profile["live-session"].get("autologin") is True, "live session autologin must be enabled")
         forbidden = re.compile(r"^(?:systemd(?:-.+)?|gdm(?:-.+)?)$")
         offenders = sorted(

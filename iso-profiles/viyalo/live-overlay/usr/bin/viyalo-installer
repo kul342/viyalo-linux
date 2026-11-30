@@ -1,7 +1,8 @@
 #!/bin/sh
 # Locate the live media's root image and start the VIYALO Calamares session.
-# The normal live session runs as viyalo; a live-only polkit rule lets pkexec
-# start Calamares without a root password prompt. Running as root skips polkit.
+# The normal live session runs as viyalo; a live-only sudoers rule lets the
+# launcher start Calamares without asking for a root password. Running as root
+# skips sudo.
 set -eu
 
 find_rootfs() {
@@ -26,4 +27,4 @@ ln -sfn "$source_image" /tmp/viyalo-install-rootfs.img
 if [ "$(id -u)" -eq 0 ]; then
     exec /usr/bin/calamares
 fi
-exec pkexec /usr/bin/calamares
+exec sudo /usr/bin/calamares
