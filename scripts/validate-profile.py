@@ -275,10 +275,21 @@ def main() -> int:
         panel = (OVERLAY / "etc/xdg/lxqt/panel.conf").read_text(encoding="utf-8")
         require("icon=/usr/share/icons/hicolor/scalable/apps/viyalo.svg" in panel,
                 "the panel menu button must show the VIYALO icon")
-        require("apps\\size=2" in panel, "quick launch must not be empty")
-        require("audioEngine=Alsa" in panel, "the volume plugin must use ALSA")
+        require("apps\\size=3" in panel, "quick launch must offer files, terminal and browser")
+        require("audioEngine=PulseAudio" in panel, "the volume plugin must use PipeWire-Pulse")
+        applications = {"firefox", "featherpad", "nano", "lxqt-archiver", "network-manager-applet",
+                        "pipewire", "wireplumber", "pipewire-pulse", "pipewire-alsa", "pavucontrol-qt"}
+        require(applications <= packages,
+                "rootfs must include: " + ", ".join(sorted(applications - packages)))
+        sound = (OVERLAY / "etc/xdg/autostart/viyalo-pipewire.desktop").read_text(encoding="utf-8")
+        require("Exec=artix-pipewire-launcher" in sound, "the session must start PipeWire")
         require("metadata::trust true" in live_items.read_text(encoding="utf-8"),
                 "the live installer launcher must be marked as trusted")
+        root_lxqt = (LIVE_OVERLAY / "root/.config/lxqt/lxqt.conf").read_text(encoding="utf-8")
+        require("window_color=#F1F4EF" in root_lxqt, "the installer needs a light palette to stay readable")
+        login1 = (OVERLAY / "usr/local/share/dbus-1/system-services/org.freedesktop.login1.service")
+        require("Exec=/usr/bin/sv start /run/runit/service/logind" in login1.read_text(encoding="utf-8"),
+                "D-Bus must activate elogind through runit, not start a second copy")
         require(profile["live-session"].get("autologin") is True, "live session autologin must be enabled")
         forbidden = re.compile(r"^(?:systemd(?:-.+)?|gdm(?:-.+)?)$")
         offenders = sorted(

@@ -52,29 +52,30 @@ Start **Install VIYALO Linux** on the live desktop. The installer offers automat
 
 ## Current preview
 
-`iso-output/viyalo/viyalo-linux-runit-20261130-x86_64.iso`, with its SHA-256 in the `.sha256` file beside it. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
+`iso-output/viyalo/viyalo-linux-runit-20261130.1-x86_64.iso`, with its SHA-256 in the `.sha256` file beside it. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
 
 ## Current status
 
-Tested on 27 November 2026 in QEMU/KVM without a network device, using builds of the 20261127 image (installation was not repeated for 20261130):
+The 20261130.1 image upgraded the staged system from the current Artix repositories (the kernel was held at its earlier version) and added Firefox, FeatherPad, nano, LXQt Archiver, the NetworkManager tray applet and PipeWire.
 
-| Installer booted as | Disk setup | Result |
-| --- | --- | --- |
-| UEFI | erase, swap without hibernation, encryption | installed; booted in UEFI and BIOS mode; LXQt login worked; root and swap were encrypted |
-| BIOS | erase, no swap, no encryption | installed; booted in BIOS mode with LXQt login; reached the greeter in UEFI mode with blank NVRAM |
+Tested on 30 November 2026 in QEMU/KVM with a virtual network card and sound card:
 
-Fixes for the default login session and the BIOS-mode bootloader were made during this testing. The first installation predates both; the session fix was applied by hand inside that VM and confirmed. The 20261127 image differs from the second tested build only in the boot menu name (`bootloaderEntryName`). The 20261130 image adds the icon, panel and dark palette fixes, which were checked in a live session.
+- Live session: desktop, network connection, a web page in Firefox, and audio playback (the signal was captured at the virtual sound card).
+- Installation booted in UEFI mode, erase disk, swap without hibernation, encryption: installed and booted.
+- Installed system: the first boot had no sound because a second elogind copy raced the runit service. After adding the D-Bus activation override inside that system and rebooting, login, network and audio playback worked. The final image contains the same override; it was not reinstalled after that change.
 
-Not tested yet: manual partitioning, swap file, hibernation, networking on the installed system, USB boot and real hardware.
+Tested on 27 November 2026 with the 20261127 image and not repeated since: installation from BIOS mode without encryption, and booting installed systems in both UEFI and BIOS mode.
+
+Not tested yet: manual partitioning, swap file, hibernation, Wi-Fi, USB boot and real hardware.
 
 Known issues:
 
-- Sound output has not been tested. The volume control uses ALSA; no PulseAudio-compatible server is started in the session.
 - The login screen shown after logging out of the live session uses the default SDDM theme.
+- The "About" button in the installer sidebar is hard to see.
 
 ## Planned work
 
-1. Test the remaining installation paths, networking and real hardware.
+1. Test the remaining installation paths, Wi-Fi and real hardware.
 2. Capture package versions and repository state so the image can be reproduced.
 
 ## References

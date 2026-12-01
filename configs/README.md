@@ -6,4 +6,4 @@ SDDM with Artix `sddm-runit` integration is the display manager in the current p
 
 The LXQt theme follows the documented global theme directory and palette formats. It is still an initial design and should be reviewed further before release.
 
-`etc/xdg/lxqt/panel.conf` in the profile overlay sets the VIYALO menu button, quick launch entries (file manager and terminal) and the ALSA volume backend.
+`etc/xdg/lxqt/panel.conf` in the profile overlay sets the VIYALO menu button, quick launch entries (file manager, terminal and browser) and the PulseAudio volume backend. `etc/xdg/autostart/viyalo-pipewire.desktop` starts PipeWire for each session. `usr/local/share/dbus-1/system-services/` makes D-Bus activate elogind through runit, so only one copy runs.

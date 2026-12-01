@@ -25,6 +25,10 @@ installed to disk.
 LVM is disabled because `lvm2` is not in the image. Secure Boot is not
 supported.
 
+The live session gives root a light Qt palette
+(`live-overlay/root/.config/lxqt/lxqt.conf`) because Calamares draws partition
+labels in dark text.
+
 ## Install sequence
 
 `settings.conf` defines the order. The parts that matter for booting:

@@ -73,3 +73,8 @@ buildiso -p viyalo -zc
    `work/chroots/buildiso/viyalo/iso/LiveOS/`.
 
 Set `BUILD_ID` in `root-overlay/usr/lib/os-release` to the image date.
+
+Installing a new package usually needs a full `pacman -Syu` in the staged
+`rootfs`, because the repositories are rolling. Use `--ignore linux` unless the
+boot files are rebuilt too. After an upgrade, copy the whole `root-overlay/`
+again: upgraded packages can replace configuration files.

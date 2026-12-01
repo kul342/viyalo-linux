@@ -15,3 +15,13 @@ lxqt-themes
 pcmanfm-qt
 qterminal
 sddm
+firefox
+featherpad
+nano
+lxqt-archiver
+network-manager-applet
+pipewire
+wireplumber
+pipewire-pulse
+pipewire-alsa
+pavucontrol-qt

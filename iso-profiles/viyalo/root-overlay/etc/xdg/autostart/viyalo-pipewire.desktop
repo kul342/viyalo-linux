@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=PipeWire sound server
+Comment=Start PipeWire, PipeWire-Pulse and WirePlumber for the session
+Exec=artix-pipewire-launcher
+OnlyShowIn=LXQt;
+NoDisplay=true

@@ -1,0 +1,8 @@
+# Overrides the elogind activation file in /usr/share. The stock entry starts a
+# second elogind outside runit (the SDDM run script requests it). When that copy
+# wins the race, the runit service restarts forever and /run/user/<uid> goes
+# missing, which breaks PipeWire. Activate the runit service instead.
+[D-BUS Service]
+Name=org.freedesktop.login1
+Exec=/usr/bin/sv start /run/runit/service/logind
+User=root

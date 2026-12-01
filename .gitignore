@@ -8,3 +8,5 @@ artools-workspace/
 
 # Local tool and repository overrides
 .config/
+# Profile overlays ship real .config files.
+!iso-profiles/**/.config/

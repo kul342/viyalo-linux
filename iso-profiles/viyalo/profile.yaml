@@ -33,6 +33,19 @@ rootfs:
     - pcmanfm-qt
     - qterminal
     - fish
+    # Everyday applications.
+    - firefox
+    - featherpad
+    - nano
+    - lxqt-archiver
+    # Network tray applet (Wi-Fi and wired connections).
+    - network-manager-applet
+    # Sound server, started per session by etc/xdg/autostart/viyalo-pipewire.desktop.
+    - pipewire
+    - wireplumber
+    - pipewire-pulse
+    - pipewire-alsa
+    - pavucontrol-qt
     - breeze-icons
     - gvfs
     - xdg-utils
