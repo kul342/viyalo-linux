@@ -1,4 +1,4 @@
 # Live media only: the published live user may start the installer without a
-# password. The live root account has no password, so an authentication prompt
-# cannot be answered. This drop-in is not installed to disk.
+# password, so the installer launcher never stops at an authentication prompt.
+# This drop-in is not installed to disk.
 viyalo ALL=(root) NOPASSWD: /usr/bin/calamares
