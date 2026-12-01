@@ -52,7 +52,7 @@ Start **Install VIYALO Linux** on the live desktop. The installer offers automat
 
 ## Current preview
 
-`iso-output/viyalo/viyalo-linux-runit-20261130.1-x86_64.iso`, with its SHA-256 in the `.sha256` file beside it. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
+[`viyalo-linux-runit-20261130.1-x86_64.iso`](https://github.com/kul342/viyalo-linux/releases/tag/v20261130.1) (GitHub pre-release, SHA-256 attached). Local builds appear in `iso-output/viyalo/`. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
 
 ## Current status
 
@@ -77,6 +77,10 @@ Known issues:
 
 1. Test the remaining installation paths, Wi-Fi and real hardware.
 2. Capture package versions and repository state so the image can be reproduced.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE). The SDDM greeter reuses the Elarun QML layout (GPL-2.0-or-later); its credit is in `metadata.desktop`. Packages in the ISO keep their own licenses.
 
 ## References
 
