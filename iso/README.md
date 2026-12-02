@@ -74,6 +74,8 @@ buildiso -p viyalo -zc
 
 Set `BUILD_ID` in `root-overlay/usr/lib/os-release` to the image date.
 
+The ISO label is fixed to `VIYALO_LIVE` by `scripts/patch-live-build.py`. Stock `buildiso` uses the build month, and the GRUB stage copies that label into `boot/grub/kernels.cfg`; if the ISO is assembled in a later month than the boot files were generated, the kernel waits for a disk label that does not exist and drops to an emergency shell. If you see `label=` with another value in `iso/boot/grub/kernels.cfg`, correct it before running `-zc`.
+
 Installing a new package usually needs a full `pacman -Syu` in the staged
 `rootfs`, because the repositories are rolling. Use `--ignore linux` unless the
 boot files are rebuilt too. After an upgrade, copy the whole `root-overlay/`

@@ -1,4 +1,4 @@
-# Package versions in the VIYALO 20261130.1 rootfs (pacman -Q).
+# Package versions in the VIYALO 20261202 rootfs (pacman -Q).
 # Repository snapshot: Artix rolling, no pinned mirror date.
 abseil-cpp 20260817.0-2
 accountsservice 26.27.3-1
