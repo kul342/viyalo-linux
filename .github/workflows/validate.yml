@@ -1,0 +1,25 @@
+name: Validate profile
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PyYAML
+        run: python3 -m pip install --user pyyaml
+      - name: Validate the buildiso profile and installer configuration
+        run: python3 -B scripts/validate-profile.py
+      - name: Shell syntax
+        run: |
+          sh -n scripts/preflight-build.sh
+          sh -n scripts/capture-lock.sh
+          sh -n iso-profiles/viyalo/live-overlay/usr/bin/viyalo-installer
+          sh -n iso-profiles/viyalo/live-overlay/usr/bin/desktop-items
+          sh -n iso-profiles/viyalo/root-overlay/usr/lib/viyalo/grub-install

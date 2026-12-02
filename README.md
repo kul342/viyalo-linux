@@ -4,6 +4,13 @@
 
 VIYALO Linux is a lightweight x86_64 desktop distribution based on Artix Linux with runit, LXQt and a restrained dark visual style. The live ISO includes a Calamares graphical installer for installing the system to a computer. This is an engineering preview, not a release: installation has been tested in QEMU only, and some paths are still untested (see [Current status](#current-status)).
 
+![VIYALO live desktop](docs/screenshots/desktop.png)
+
+| Boot menu | Installer |
+| --- | --- |
+| ![Boot menu](docs/screenshots/boot-menu.png) | ![Installer](docs/screenshots/installer.png) |
+| ![Login screen](docs/screenshots/login.png) | |
+
 ## Design goals
 
 - Keep the default installation small and purposeful.
@@ -44,7 +51,7 @@ The ext4 choice is an installation target, not a requirement for the live ISO fi
 
 The ISO was assembled with Artix `artools-iso` and `buildiso`, not Archiso. The profile is `iso-profiles/viyalo/profile.yaml`. Runit service integrations are kept under `packages-init.runit`, with `artix-live-runit` for the live environment. Build tools and downloaded packages used for this build are kept in the ignored `work/` directory; no host packages were installed.
 
-GDM was excluded because its Artix package depends on systemd. The profile uses SDDM with Artix `sddm-runit`. The live account is `viyalo` / `viyalo`, for the live session only; the installer launcher elevates with `sudo`, and a live-only sudoers rule lets that account start Calamares without a password. The image was built from current Artix repositories; package versions and repository state have not yet been captured as a reproducible lockfile. `scripts/preflight-build.sh` checks profile inputs without changing the host.
+GDM was excluded because its Artix package depends on systemd. The profile uses SDDM with Artix `sddm-runit`. The live account is `viyalo` / `viyalo`, for the live session only; the installer launcher elevates with `sudo`, and a live-only sudoers rule lets that account start Calamares without a password. The image was built from current Artix repositories; the package versions of the 20261202 image (identical to 20261130.1) are recorded in [packages/lock-20261202.txt](packages/lock-20261202.txt) (`scripts/capture-lock.sh` regenerates it). The repositories are rolling and the mirror date is not pinned, so this is a record, not yet an installable lockfile. `scripts/preflight-build.sh` checks profile inputs without changing the host.
 
 ## Installer
 
@@ -52,11 +59,11 @@ Start **Install VIYALO Linux** on the live desktop. The installer offers automat
 
 ## Current preview
 
-`iso-output/viyalo/viyalo-linux-runit-20261130.1-x86_64.iso`, with its SHA-256 in the `.sha256` file beside it. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
+[`viyalo-linux-runit-20261202-x86_64.iso`](https://github.com/kul342/viyalo-linux/releases/tag/v20261202) (GitHub pre-release, SHA-256 attached). Local builds appear in `iso-output/viyalo/`. It supersedes the earlier previews. In the 20261126 image the staged build tree had not received the Qt5 greeter packages or the current `sudo` launcher.
 
 ## Current status
 
-The 20261130.1 image upgraded the staged system from the current Artix repositories (the kernel was held at its earlier version) and added Firefox, FeatherPad, nano, LXQt Archiver, the NetworkManager tray applet and PipeWire.
+The 20261202 image has the same packages as 20261130.1 (a rebuild with overlay changes only). It fixes the login screen after logging out of the live session, which now uses the VIYALO greeter (checked in QEMU), and pins the ISO label. The 20261130.1 image upgraded the staged system from the current Artix repositories (the kernel was held at its earlier version) and added Firefox, FeatherPad, nano, LXQt Archiver, the NetworkManager tray applet and PipeWire.
 
 Tested on 30 November 2026 in QEMU/KVM with a virtual network card and sound card:
 
@@ -70,13 +77,18 @@ Not tested yet: manual partitioning, swap file, hibernation, Wi-Fi, USB boot and
 
 Known issues:
 
-- The login screen shown after logging out of the live session uses the default SDDM theme.
-- The "About" button in the installer sidebar is hard to see.
+- The "About" button (the small ⓘ at the bottom of the installer sidebar) is dark on the dark sidebar.
+- The image carries `kwin` and `plasma-workspace` (about 94 MB installed). The chain is `calamares` → `plasma-integration` → `xdg-desktop-portal-kde` → `plasma-workspace` → `kwin`; removing it needs a custom Calamares package.
 
 ## Planned work
 
 1. Test the remaining installation paths, Wi-Fi and real hardware.
-2. Capture package versions and repository state so the image can be reproduced.
+2. Pin the repository snapshot so the image can be rebuilt from the package lock.
+3. Fix the "About" button.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE). The SDDM greeter reuses the Elarun QML layout (GPL-2.0-or-later); its credit is in `metadata.desktop`. Packages in the ISO keep their own licenses.
 
 ## References
 

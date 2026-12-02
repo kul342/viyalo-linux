@@ -91,6 +91,7 @@ def main() -> int:
         require("User=viyalo" in sddm_config, "live session must autologin as the published viyalo user")
         require("Session=lxqt.desktop" in sddm_config, "live overlay sddm.conf must start LXQt")
         require("MinimumUid=1000" in sddm_config, "live SDDM must not list the root account")
+        require("Current=viyalo" in sddm_config, "live SDDM must use the VIYALO greeter after logout")
         branding = (OVERLAY / "etc/calamares/branding/viyalo/branding.desc").read_text(encoding="utf-8")
         require("slideshow:" in branding, "Calamares 3.4 branding must define a slideshow key")
         live_conf = (LIVE_OVERLAY / "etc/artools/live.conf").read_text(encoding="utf-8")

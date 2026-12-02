@@ -63,11 +63,16 @@ def main() -> int:
             '"${theme}"/themes/artix "${grub}"/themes',
             '"${theme}"/themes/viyalo "${grub}"/themes',
         )
-        replace_once(
-            TOOLS_ROOT / "bin/buildiso",
-            'iso_label="ARTIX_$(date +%Y%m)"',
-            'iso_label="VIYALO_$(date +%Y%m)"',
-        )
+        # The ISO label is also written into the kernel command line by the GRUB
+        # stage, so it must not depend on the build date: an image whose boot
+        # files were generated in one month and whose ISO was assembled in the
+        # next cannot find its own boot medium.
+        for old in ('iso_label="ARTIX_$(date +%Y%m)"', 'iso_label="VIYALO_$(date +%Y%m)"'):
+            build_text = (TOOLS_ROOT / "bin/buildiso").read_text(encoding="utf-8")
+            if old in build_text:
+                replace_once(TOOLS_ROOT / "bin/buildiso", old, 'iso_label="VIYALO_LIVE"')
+        if 'iso_label="VIYALO_LIVE"' not in (TOOLS_ROOT / "bin/buildiso").read_text(encoding="utf-8"):
+            raise ValueError("cannot pin the ISO label in buildiso")
         replace_once(
             TOOLS_ROOT / "share/artools/lib/iso/iso.sh",
             'appid="$(get_osname) Live/Rescue CD"',
